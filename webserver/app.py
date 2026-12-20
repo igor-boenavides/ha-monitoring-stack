@@ -9,11 +9,11 @@ SERVER_ID = os.getenv('SERVER_ID', 'WebServer-Unknown')
 DB_PRIMARY_HOST = os.getenv('DB_PRIMARY_HOST', 'db-primary')
 DB_STANDBY_HOST = os.getenv('DB_STANDBY_HOST', 'db-standby')
 DB_USER = os.getenv('DB_USER', 'admin')
-DB_PASSWORD = os.getenv('DB_PASSWORD', 'admin123')
+DB_PASSWORD = os.environ['DB_PASSWORD']
 DB_NAME = os.getenv('DB_NAME', 'monitoring')
 
 def get_db_connection():
-    """Tenta conectar ao banco primário, se falhar, conecta ao standby"""
+    """Try the primary database first; fall back to the standby if it fails"""
     try:
         conn = psycopg2.connect(
             host=DB_PRIMARY_HOST,
@@ -37,7 +37,7 @@ def get_db_connection():
             return None, 'None'
 
 def get_latest_metrics():
-    """Busca as métricas mais recentes do banco de dados"""
+    """Fetch the latest metrics from the database"""
     conn, db_status = get_db_connection()
     
     if not conn:
@@ -103,13 +103,13 @@ def get_latest_metrics():
 
 @app.route('/')
 def index():
-    """Renderiza a página principal"""
+    """Render the main page"""
     metrics = get_latest_metrics()
     return render_template('index.html', server_id=SERVER_ID, **metrics)
 
 @app.route('/api/metrics')
 def api_metrics():
-    """Endpoint API para obter métricas atualizadas"""
+    """API endpoint that returns the latest metrics"""
     metrics = get_latest_metrics()
     metrics['server_id'] = SERVER_ID
     return jsonify(metrics)

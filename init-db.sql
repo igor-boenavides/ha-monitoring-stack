@@ -1,6 +1,6 @@
--- Função: Cria a tabela no banco de dados quando ele é iniciado pela primeira vez.
+-- Purpose: creates the table when the database is initialized for the first time.
 
--- Tabela para armazenar métricas de monitoramento
+-- Table that stores the monitoring metrics
 CREATE TABLE IF NOT EXISTS host_metrics (
     id SERIAL PRIMARY KEY,
     timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
@@ -12,9 +12,9 @@ CREATE TABLE IF NOT EXISTS host_metrics (
     ping_latency DECIMAL(10,2)
 );
 
--- Índice para melhor performance nas consultas
+-- Index to speed up "latest metrics" queries
 CREATE INDEX IF NOT EXISTS idx_timestamp ON host_metrics(timestamp DESC);
 
--- Inserir dados iniciais
+-- Seed row
 INSERT INTO host_metrics (cpu_usage, memory_usage, memory_total, memory_used, host_ip, ping_latency)
-VALUES (0.0, 0.0, 0, 0, 'Inicializando...', 0.0);
+VALUES (0.0, 0.0, 0, 0, 'Initializing...', 0.0);

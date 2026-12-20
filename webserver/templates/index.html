@@ -1,25 +1,25 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sistema de Monitoramento</title>
+    <title>Monitoring System</title>
 </head>
 <body>
-    <h1>Sistema de Monitoramento</h1>
-    
-    <p><strong>Nome do container:</strong> {{ server_id }}</p>
-    
-    <p><strong>Nome da base de dados:</strong> {{ db_status }}</p>
-    
-    <p><strong>Uso de CPU (%):</strong> {{ cpu_usage }}%</p>
-    
-    <p><strong>Memória:</strong> {{ memory_usage }}% ({{ (memory_used / 1024 / 1024 / 1024) | round(2) }} GB / {{ (memory_total / 1024 / 1024 / 1024) | round(2) }} GB)</p>
-    
-    <p><strong>Timestamp da coleta:</strong> {{ timestamp }}</p>
-    
-    <p><strong>IP do host:</strong> {{ host_ip }}</p>
+    <h1>Monitoring System</h1>
 
-    <p><strong>Latência (google.com)</strong> {{ ping_latency }}ms</p>
+    <p><strong>Container name:</strong> {{ server_id }}</p>
+
+    <p><strong>Active database:</strong> {{ db_status }}</p>
+
+    <p><strong>CPU usage (%):</strong> {{ cpu_usage }}%</p>
+
+    <p><strong>Memory:</strong> {{ memory_usage }}% ({{ (memory_used / 1024 / 1024 / 1024) | round(2) }} GB / {{ (memory_total / 1024 / 1024 / 1024) | round(2) }} GB)</p>
+
+    <p><strong>Collected at:</strong> {{ timestamp }}</p>
+
+    <p><strong>Host IP:</strong> {{ host_ip }}</p>
+
+    <p><strong>Latency (google.com):</strong> {{ ping_latency }}ms</p>
 </body>
 </html>

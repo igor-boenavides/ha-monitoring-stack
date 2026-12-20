@@ -1,18 +1,18 @@
-# Função: Instruções para o Docker criar uma imagem customizada do webserver.
+# Purpose: builds the custom image for the web server.
 
 FROM python:3.11-slim
 
 WORKDIR /app
 
-# Instalar dependências
+# Install dependencies
 RUN pip install --no-cache-dir flask psycopg2-binary gunicorn
 
-# Copiar arquivos da aplicação
+# Copy application files
 COPY app.py .
 COPY templates templates/
 
-# Expor porta 80
+# Expose port 80
 EXPOSE 80
 
-# Executar aplicação com Gunicorn
+# Run the application with Gunicorn
 CMD ["gunicorn", "--bind", "0.0.0.0:80", "--workers", "2", "app:app"]

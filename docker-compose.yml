@@ -1,17 +1,17 @@
-# Função: É como uma "receita" que diz ao Docker quais containers criar e como eles se conectam.
+# Purpose: tells Docker which containers to create and how they connect to each other.
+# Credentials are read from the .env file (see .env.example).
 
 # version: '3.8'
 
 services:
-  # PostgreSQL Primary (Ativo)
+  # PostgreSQL primary (active)
   db-primary:
     image: postgres:15-alpine
     container_name: db-primary
     environment:
-      POSTGRES_DB: monitoring
-      POSTGRES_USER: admin
-      POSTGRES_PASSWORD: admin123
-      POSTGRES_HOST_AUTH_METHOD: trust
+      POSTGRES_DB: ${POSTGRES_DB:?set POSTGRES_DB in .env}
+      POSTGRES_USER: ${POSTGRES_USER:?set POSTGRES_USER in .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
       TZ: America/Sao_Paulo
     volumes:
       - ./init-db.sql:/docker-entrypoint-initdb.d/init.sql
@@ -19,20 +19,19 @@ services:
     networks:
       - backend
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U admin -d monitoring"]
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
       interval: 10s
       timeout: 5s
       retries: 5
 
-  # PostgreSQL Standby (Passivo)
+  # PostgreSQL standby (passive)
   db-standby:
     image: postgres:15-alpine
     container_name: db-standby
     environment:
-      POSTGRES_DB: monitoring
-      POSTGRES_USER: admin
-      POSTGRES_PASSWORD: admin123
-      POSTGRES_HOST_AUTH_METHOD: trust
+      POSTGRES_DB: ${POSTGRES_DB:?set POSTGRES_DB in .env}
+      POSTGRES_USER: ${POSTGRES_USER:?set POSTGRES_USER in .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
       TZ: America/Sao_Paulo
     volumes:
       - ./init-db.sql:/docker-entrypoint-initdb.d/init.sql
@@ -40,12 +39,12 @@ services:
     networks:
       - backend
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U admin -d monitoring"]
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
       interval: 10s
       timeout: 5s
       retries: 5
 
-  # Sistema de Monitoramento
+  # Monitoring agent
   monitor:
     build:
       context: ./monitor
@@ -64,12 +63,12 @@ services:
       - HOST_IP=192.168.18.1
       - DB_PRIMARY_HOST=db-primary
       - DB_STANDBY_HOST=db-standby
-      - DB_USER=admin
-      - DB_PASSWORD=admin123
-      - DB_NAME=monitoring
+      - DB_USER=${POSTGRES_USER:?set POSTGRES_USER in .env}
+      - DB_PASSWORD=${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      - DB_NAME=${POSTGRES_DB:?set POSTGRES_DB in .env}
     privileged: true
 
-  # Web Server 1
+  # Web server 1
   webserver1:
     build:
       context: ./webserver
@@ -83,16 +82,16 @@ services:
       - HOST_IP=192.168.18.1
       - DB_PRIMARY_HOST=db-primary
       - DB_STANDBY_HOST=db-standby
-      - DB_USER=admin
-      - DB_PASSWORD=admin123
-      - DB_NAME=monitoring
+      - DB_USER=${POSTGRES_USER:?set POSTGRES_USER in .env}
+      - DB_PASSWORD=${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      - DB_NAME=${POSTGRES_DB:?set POSTGRES_DB in .env}
       - TZ=America/Sao_Paulo
     networks:
       - backend
     expose:
       - "80"
 
-  # Web Server 2
+  # Web server 2
   webserver2:
     build:
       context: ./webserver
@@ -106,16 +105,16 @@ services:
       - HOST_IP=192.168.18.1
       - DB_PRIMARY_HOST=db-primary
       - DB_STANDBY_HOST=db-standby
-      - DB_USER=admin
-      - DB_PASSWORD=admin123
-      - DB_NAME=monitoring
+      - DB_USER=${POSTGRES_USER:?set POSTGRES_USER in .env}
+      - DB_PASSWORD=${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      - DB_NAME=${POSTGRES_DB:?set POSTGRES_DB in .env}
       - TZ=America/Sao_Paulo
     networks:
       - backend
     expose:
       - "80"
 
-  # Load Balancer
+  # Load balancer
   loadbalancer:
     image: nginx:alpine
     container_name: loadbalancer

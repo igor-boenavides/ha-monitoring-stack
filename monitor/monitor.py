@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 
-# Função: Script Python que coleta métricas do sistema e salva no banco.
+# Purpose: collects host metrics and stores them in the database.
 
 import psycopg2
 import time
@@ -9,18 +9,18 @@ import subprocess
 import socket
 from datetime import datetime
 
-"""Monitoramento de banco de dados com failover e coleta de métricas do host"""
+"""Host metrics collector with database failover"""
 class DatabaseMonitor:
     def __init__(self):
         self.db_primary_host = os.getenv('DB_PRIMARY_HOST', 'db-primary')
         self.db_standby_host = os.getenv('DB_STANDBY_HOST', 'db-standby')
         self.db_user = os.getenv('DB_USER', 'admin')
-        self.db_password = os.getenv('DB_PASSWORD', 'admin123')
+        self.db_password = os.environ['DB_PASSWORD']
         self.db_name = os.getenv('DB_NAME', 'monitoring')
         self.active_db = None
         
     def get_connection(self):
-        """Tenta conectar ao banco primário, se falhar, conecta ao standby"""
+        """Try the primary database first; fall back to the standby if it fails"""
         try:
             conn = psycopg2.connect(
                 host=self.db_primary_host,
@@ -48,7 +48,7 @@ class DatabaseMonitor:
                 return None
 
     def get_cpu_usage(self):
-        """Coleta uso de CPU do host"""
+        """Collect host CPU usage"""
         try:
             with open('/host/proc/stat', 'r') as f:
                 cpu_line = f.readline()
@@ -76,7 +76,7 @@ class DatabaseMonitor:
             return 0.0
 
     def get_memory_usage(self):
-        """Coleta uso de memória do host"""
+        """Collect host memory usage"""
         try:
             with open('/host/proc/meminfo', 'r') as f:
                 lines = f.readlines()
@@ -101,13 +101,13 @@ class DatabaseMonitor:
             return 0.0, 0, 0
 
     def get_host_ip(self):
-        """Obtém IP do host"""
-        # Tenta pegar da variável de ambiente primeiro
+        """Get the host IP"""
+        # Use the environment variable first
         host_ip = os.getenv('HOST_IP')
         if host_ip:
             return host_ip
         
-        # Se não tiver, tenta descobrir (mas vai retornar IP do container)
+        # Otherwise try to detect it (this returns the container IP, not the host IP)
         try:
             s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
             s.connect(("8.8.8.8", 80))
@@ -119,7 +119,7 @@ class DatabaseMonitor:
             return "Unknown"
 
     def get_ping_latency(self):
-        """Mede latência de ping para google.com"""
+        """Measure ping latency to google.com"""
         try:
             result = subprocess.run(
                 ['ping', '-c', '3', '-W', '2', 'google.com'],
@@ -144,7 +144,7 @@ class DatabaseMonitor:
             return 0.0
 
     def store_metrics(self):
-        """Coleta e armazena métricas no banco de dados"""
+        """Collect metrics and store them in the database"""
         conn = self.get_connection()
         if not conn:
             print("No database connection available")
@@ -184,14 +184,14 @@ class DatabaseMonitor:
             conn.close()
 
     def run(self):
-        """Loop principal de monitoramento"""
+        """Main monitoring loop"""
         print("Starting monitoring system...")
         time.sleep(10)
         
         while True:
             try:
                 self.store_metrics()
-                time.sleep(5) ## Intervalo de 5 segundos entre coletas !!!!!!!!!!!!!!!!!!!!
+                time.sleep(5)  # 5-second interval between collections
             except KeyboardInterrupt:
                 print("\nMonitoring stopped")
                 break

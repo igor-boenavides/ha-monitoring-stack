@@ -1,22 +1,22 @@
-# Função: Instruções para o Docker criar uma imagem customizada do monitor.
+# Purpose: builds the custom image for the monitoring agent.
 
 FROM python:3.11-slim
 
 WORKDIR /app
 
-# Instalar dependências do sistema
+# Install system dependencies
 RUN apt-get update && apt-get install -y \
     iputils-ping \
     procps \
     && rm -rf /var/lib/apt/lists/*
 
-# Instalar dependências Python
+# Install Python dependencies
 RUN pip install --no-cache-dir psycopg2-binary
 
-# Copiar script de monitoramento
+# Copy the monitoring script
 COPY monitor.py .
 
-# Tornar o script executável
+# Make the script executable
 RUN chmod +x monitor.py
 
 CMD ["python", "-u", "monitor.py"]
